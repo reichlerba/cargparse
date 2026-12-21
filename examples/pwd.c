@@ -1,7 +1,16 @@
+#include <stdio.h>
+#include <unistd.h>
+#include <stdlib.h>
+#include <linux/limits.h>
 #include "../cargparse.h"
 
+void help() {
+    printf("Help called!\n");
+    exit(0);
+}
+
 bool use_logical_behavior(int argc, char* argv[]) {
-    ArgParser* parser = calloc(1, sizeof(ArgParser));
+    ArgParser* parser = ArgParserCreate();
     
     FlagArgId help_id = addFlagArg(parser, NULL, "--help", CRG_OVERRIDE);
 
@@ -16,16 +25,18 @@ bool use_logical_behavior(int argc, char* argv[]) {
         "-P", NULL // Second flag has name_short "-P" and no long name.
     );
 
-    Args* args = calloc(1, sizeof(Args));
-    parseArgs(parser, args, argc, argv);
-    free(parser);
+    Args* args = parseArgs(parser, argc, argv);
+    ArgParserDestroy(parser);
 
     bool use_logical_behavior = true; // Default behavior.
     if(hasFlag(args, behavior_ids[1])) {
         // User passed in "-P"
         use_logical_behavior = false;
     } // else: User either passed in "-L" or passed in nothing.
-    free(args);
+    if(hasFlag(args, help_id))
+        help();
+    ArgsDestroy(args);
+
 
     return use_logical_behavior;
 }
